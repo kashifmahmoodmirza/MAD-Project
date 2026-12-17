@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/ctx_course_details"
+        android:title="@string/popup_details" />
+    <item
+        android:id="@+id/ctx_course_add_note"
+        android:title="@string/ctx_course_add_note" />
+</menu>

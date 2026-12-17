@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Assignment2" />
+  <meta name="theme-color" content="#00796B" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>Common Screens App</title>
+  <style>
+    :root {
+      --primary: #00796B;
+      --primary-dark: #004D40;
+      --background: #FFFFFF;
+      --surface-field: #F7F9F9;
+      --border: #C5D0CE;
+      --text-primary: #212121;
+      --text-secondary: #757575;
+      --white: #FFFFFF;
+      --error: #D32F2F;
+      --toast-bg: rgba(33, 33, 33, 0.92);
+      --toast-fg: #FFFFFF;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #4DB6AC;
+        --primary-dark: #26A69A;
+        --background: #121212;
+        --surface-field: #1E1E1E;
+        --border: #383838;
+        --text-primary: #FFFFFF;
+        --text-secondary: #B0B0B0;
+        --error: #EF5350;
+        --toast-bg: rgba(240, 240, 240, 0.94);
+        --toast-fg: #121212;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--background);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      background: var(--background);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Splash Screen */
+    #screen-splash {
+      background: var(--primary);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #FFFFFF;
+    }
+
+    .splash-icon {
+      width: 120px;
+      height: 120px;
+      color: #FFFFFF;
+    }
+
+    .splash-title {
+      margin-top: 16px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* Form Screens */
+    .form-screen {
+      align-items: center;
+    }
+
+    .page-title {
+      color: var(--primary);
+      font-weight: 700;
+      margin: 0;
+      text-align: center;
+    }
+
+    .title-login {
+      margin-top: 48px;
+      margin-bottom: 32px;
+      font-size: 32px;
+    }
+
+    .title-register {
+      margin-top: 32px;
+      margin-bottom: 24px;
+      font-size: 32px;
+    }
+
+    .title-forgot {
+      margin-top: 64px;
+      margin-bottom: 32px;
+      font-size: 30px;
+    }
+
+    .title-reset {
+      margin-top: 64px;
+      margin-bottom: 32px;
+      font-size: 30px;
+    }
+
+    .field-group {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .field-group.compact {
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      height: 52px;
+      padding: 12px 14px;
+      font-size: 16px; /* prevents iOS Safari zoom on focus */
+      color: var(--text-primary);
+      background: var(--surface-field);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      border-width: 2px;
+      padding: 11px 13px;
+    }
+
+    input.invalid {
+      border-color: var(--error);
+    }
+
+    input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .field-error {
+      min-height: 18px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--error);
+    }
+
+    .link-right {
+      width: 100%;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .text-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 15px;
+      padding: 8px 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .text-link.center-link {
+      margin-top: 20px;
+      padding: 8px 12px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 48px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 24px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .primary-btn:active {
+      opacity: 0.88;
+      transform: scale(0.99);
+    }
+
+    /* Dashboard */
+    #screen-dashboard {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .dashboard-title {
+      margin: 24px 8px 16px;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      padding: 0 8px;
+    }
+
+    .module-card {
+      height: 150px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .module-card:active {
+      transform: scale(0.97);
+      opacity: 0.92;
+    }
+
+    .module-card svg {
+      width: 48px;
+      height: 48px;
+      fill: #FFFFFF;
+    }
+
+    .module-card span {
+      margin-top: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* Profile */
+    #screen-profile,
+    #screen-settings,
+    #screen-edit-profile,
+    #screen-edit-password {
+      align-items: center;
+    }
+
+    .subpage-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+
+    .subpage-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .profile-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: 24px;
+    }
+
+    .back-btn {
+      position: absolute;
+      left: 0;
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 8px 4px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .profile-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .settings-summary {
+      width: 100%;
+      padding: 16px;
+      margin-bottom: 20px;
+      border-radius: 14px;
+      background: var(--surface-field);
+      border: 1px solid var(--border);
+    }
+
+    .settings-summary-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .settings-summary-email {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .settings-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: var(--surface-field);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text-primary);
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .settings-item:active {
+      transform: scale(0.99);
+      border-color: var(--primary);
+    }
+
+    .settings-item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .settings-item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .settings-item-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: #FFFFFF;
+    }
+
+    .settings-item-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .settings-item-sub {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .settings-chevron {
+      font-size: 22px;
+      color: var(--text-secondary);
+      line-height: 1;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .profile-avatar {
+      width: 110px;
+      height: 110px;
+      margin-top: 32px;
+      fill: var(--primary);
+    }
+
+    .profile-name {
+      margin-top: 16px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .profile-email {
+      margin-top: 8px;
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    .logout-btn {
+      margin-top: 48px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--toast-bg);
+      color: var(--toast-fg);
+      padding: 12px 20px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Splash -->
+    <section id="screen-splash" class="screen active" aria-label="Splash">
+      <svg class="splash-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+      </svg>
+      <div class="splash-title">Common Screens App</div>
+    </section>
+
+    <!-- Login -->
+    <section id="screen-login" class="screen form-screen" aria-label="Login">
+      <h1 class="page-title title-login">Login</h1>
+
+      <div class="field-group compact">
+        <input id="login-email" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" />
+        <div id="err-login-email" class="field-error"></div>
+      </div>
+
+      <div class="field-group compact">
+        <input id="login-password" type="password" placeholder="Password" autocomplete="current-password" />
+        <div id="err-login-password" class="field-error"></div>
+      </div>
+
+      <div class="link-right">
+        <button id="btn-to-forgot" type="button" class="text-link">Forgot Password?</button>
+      </div>
+
+      <button id="btn-login" type="button" class="primary-btn">Login</button>
+
+      <button id="btn-to-register" type="button" class="text-link center-link">Don't have an account? Register</button>
+    </section>
+
+    <!-- Register -->
+    <section id="screen-register" class="screen form-screen" aria-label="Create Account">
+      <h1 class="page-title title-register">Create Account</h1>
+
+      <div class="field-group">
+        <input id="reg-name" type="text" placeholder="Full Name" autocomplete="name" />
+        <div id="err-reg-name" class="field-error"></div>
+      </div>
+
+      <div class="field-group">
+        <input id="reg-email" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" />
+        <div id="err-reg-email" class="field-error"></div>
+      </div>
+
+      <div class="field-group">
+        <input id="reg-password" type="password" placeholder="Password" autocomplete="new-password" />
+        <div id="err-reg-password" class="field-error"></div>
+      </div>
+
+      <div class="field-group">
+        <input id="reg-confirm" type="password" placeholder="Confirm Password" autocomplete="new-password" />
+        <div id="err-reg-confirm" class="field-error"></div>
+      </div>
+
+      <button id="btn-register" type="button" class="primary-btn">Register</button>
+
+      <button id="btn-reg-to-login" type="button" class="text-link center-link">Already have an account? Login</button>
+    </section>
+
+    <!-- Forgot Password -->
+    <section id="screen-forgot" class="screen form-screen" aria-label="Forgot Password">
+      <h1 class="page-title title-forgot">Forgot Password</h1>
+
+      <div class="field-group">
+        <input id="forgot-email" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" />
+        <div id="err-forgot-email" class="field-error"></div>
+      </div>
+
+      <button id="btn-send-recovery" type="button" class="primary-btn">Send Recovery Link</button>
+
+      <button id="btn-forgot-to-login" type="button" class="text-link center-link">Already have an account? Login</button>
+    </section>
+
+    <!-- Reset Password -->
+    <section id="screen-reset" class="screen form-screen" aria-label="Reset Password">
+      <h1 class="page-title title-reset">Reset Password</h1>
+
+      <div class="field-group">
+        <input id="reset-password" type="password" placeholder="New Password" autocomplete="new-password" />
+        <div id="err-reset-password" class="field-error"></div>
+      </div>
+
+      <div class="field-group">
+        <input id="reset-confirm" type="password" placeholder="Confirm Password" autocomplete="new-password" />
+        <div id="err-reset-confirm" class="field-error"></div>
+      </div>
+
+      <button id="btn-reset" type="button" class="primary-btn">Reset Password</button>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="screen-dashboard" class="screen" aria-label="Dashboard">
+      <h1 class="dashboard-title">Dashboard</h1>
+      <div class="grid">
+        <button id="card-profile" type="button" class="module-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span>Profile</span>
+        </button>
+
+        <button id="card-messages" type="button" class="module-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+          <span>Messages</span>
+        </button>
+
+        <button id="card-settings" type="button" class="module-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+
+        <button id="card-about" type="button" class="module-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+          <span>About</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Profile -->
+    <section id="screen-profile" class="screen" aria-label="Profile">
+      <div class="profile-header">
+        <button id="btn-profile-back" type="button" class="back-btn">‹ Back</button>
+        <h1 class="profile-title">Profile</h1>
+      </div>
+
+      <svg class="profile-avatar" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+      </svg>
+
+      <div id="profile-name" class="profile-name">KASHIF MEHMOOD</div>
+      <div id="profile-email" class="profile-email">kashif@test.com</div>
+
+      <button id="btn-logout" type="button" class="primary-btn logout-btn">Logout</button>
+    </section>
+
+    <!-- Settings -->
+    <section id="screen-settings" class="screen" aria-label="Settings">
+      <div class="subpage-header">
+        <button id="btn-settings-back" type="button" class="back-btn">‹ Back</button>
+        <h1 class="subpage-title">Settings</h1>
+      </div>
+
+      <div class="settings-summary">
+        <div id="settings-user-name" class="settings-summary-name">KASHIF MEHMOOD</div>
+        <div id="settings-user-email" class="settings-summary-email">kashif@test.com</div>
+      </div>
+
+      <div class="settings-list">
+        <button id="btn-open-edit-profile" type="button" class="settings-item">
+          <div class="settings-item-left">
+            <div class="settings-item-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="settings-item-title">Edit Profile</div>
+              <div class="settings-item-sub">Update your full name and email</div>
+            </div>
+          </div>
+          <span class="settings-chevron">›</span>
+        </button>
+
+        <button id="btn-open-edit-password" type="button" class="settings-item">
+          <div class="settings-item-left">
+            <div class="settings-item-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="settings-item-title">Edit Password</div>
+              <div class="settings-item-sub">Verify old password and set a new one</div>
+            </div>
+          </div>
+          <span class="settings-chevron">›</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Edit Profile -->
+    <section id="screen-edit-profile" class="screen" aria-label="Edit Profile">
+      <div class="subpage-header">
+        <button id="btn-edit-profile-back" type="button" class="back-btn">‹ Back</button>
+        <h1 class="subpage-title">Edit Profile</h1>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="edit-prof-name">Full Name</label>
+        <input id="edit-prof-name" type="text" placeholder="Full Name" autocomplete="name" />
+        <div id="err-edit-prof-name" class="field-error"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="edit-prof-email">Email</label>
+        <input id="edit-prof-email" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" />
+        <div id="err-edit-prof-email" class="field-error"></div>
+      </div>
+
+      <button id="btn-save-profile" type="button" class="primary-btn">Save Profile</button>
+    </section>
+
+    <!-- Edit Password -->
+    <section id="screen-edit-password" class="screen" aria-label="Edit Password">
+      <div class="subpage-header">
+        <button id="btn-edit-password-back" type="button" class="back-btn">‹ Back</button>
+        <h1 class="subpage-title">Edit Password</h1>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="edit-old-password">Old Password</label>
+        <input id="edit-old-password" type="password" placeholder="Enter Old Password" autocomplete="current-password" />
+        <div id="err-edit-old-password" class="field-error"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="edit-new-password">New Password</label>
+        <input id="edit-new-password" type="password" placeholder="New Password" autocomplete="new-password" />
+        <div id="err-edit-new-password" class="field-error"></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="edit-confirm-password">Confirm New Password</label>
+        <input id="edit-confirm-password" type="password" placeholder="Confirm New Password" autocomplete="new-password" />
+        <div id="err-edit-confirm-password" class="field-error"></div>
+      </div>
+
+      <button id="btn-save-password" type="button" class="primary-btn">Update Password</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_USERS_KEY = "assignment2_users_v1";
+      const STORAGE_SESSION_KEY = "assignment2_current_email_v1";
+      const DEFAULT_USER = {
+        name: "KASHIF MEHMOOD",
+        email: "kashif@test.com",
+        password: "123456",
+      };
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      const ERR_EMPTY = "This field is required";
+      const ERR_EMAIL = "Enter a valid email";
+      const ERR_EMAIL_EXISTS = "An account with this email already exists";
+      const ERR_EMAIL_NOT_FOUND = "No account found with this email";
+      const ERR_PASSWORD_SHORT = "Password must be at least 6 characters";
+      const ERR_PASSWORD_MISMATCH = "Passwords do not match";
+      const ERR_WRONG_CREDENTIALS = "Wrong email or password";
+      const ERR_WRONG_OLD_PASSWORD = "Old password is incorrect";
+      const ERR_SAME_PASSWORD = "New password must differ from old password";
+
+      let pendingResetEmail = null;
+      let toastTimer = null;
+
+      function loadUsers() {
+        try {
+          const raw = localStorage.getItem(STORAGE_USERS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // Ignore malformed storage and fall back to default user
+        }
+        const initial = [{ ...DEFAULT_USER }];
+        saveUsers(initial);
+        return initial;
+      }
+
+      function saveUsers(users) {
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+      }
+
+      function findUserByEmail(email) {
+        const needle = (email || "").trim().toLowerCase();
+        return loadUsers().find((u) => u.email.toLowerCase() === needle) || null;
+      }
+
+      function getCurrentUser() {
+        const activeEmail = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (!activeEmail) return null;
+        return findUserByEmail(activeEmail);
+      }
+
+      function setCurrentUserEmail(email) {
+        if (email) {
+          localStorage.setItem(STORAGE_SESSION_KEY, email);
+        } else {
+          localStorage.removeItem(STORAGE_SESSION_KEY);
+        }
+      }
+
+      // Ensure default user is seeded on first load
+      loadUsers();
+
+      const screens = {
+        splash: document.getElementById("screen-splash"),
+        login: document.getElementById("screen-login"),
+        register: document.getElementById("screen-register"),
+        forgot: document.getElementById("screen-forgot"),
+        reset: document.getElementById("screen-reset"),
+        dashboard: document.getElementById("screen-dashboard"),
+        profile: document.getElementById("screen-profile"),
+        settings: document.getElementById("screen-settings"),
+        "edit-profile": document.getElementById("screen-edit-profile"),
+        "edit-password": document.getElementById("screen-edit-password"),
+      };
+
+      const AUTH_ONLY_SCREENS = new Set(["dashboard", "profile", "settings", "edit-profile", "edit-password"]);
+      const toastEl = document.getElementById("toast");
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("visible");
+        }, 2200);
+      }
+
+      function setError(inputId, errId, message) {
+        const input = document.getElementById(inputId);
+        const err = document.getElementById(errId);
+        err.textContent = message || "";
+        if (message) {
+          input.classList.add("invalid");
+          input.focus();
+        } else {
+          input.classList.remove("invalid");
+        }
+      }
+
+      function clearErrors(pairs) {
+        pairs.forEach(([inputId, errId]) => setError(inputId, errId, ""));
+      }
+
+      function syncUserViews(user) {
+        if (!user) return;
+        document.getElementById("profile-name").textContent = user.name;
+        document.getElementById("profile-email").textContent = user.email;
+        document.getElementById("settings-user-name").textContent = user.name;
+        document.getElementById("settings-user-email").textContent = user.email;
+      }
+
+      function showScreen(name, options) {
+        const opts = options || {};
+        if (AUTH_ONLY_SCREENS.has(name) && !getCurrentUser()) {
+          name = "login";
+        }
+
+        Object.keys(screens).forEach((key) => {
+          screens[key].classList.toggle("active", key === name);
+        });
+
+        const user = getCurrentUser();
+        if (user) {
+          syncUserViews(user);
+        }
+
+        if (name === "edit-profile" && user) {
+          document.getElementById("edit-prof-name").value = user.name;
+          document.getElementById("edit-prof-email").value = user.email;
+          clearErrors([
+            ["edit-prof-name", "err-edit-prof-name"],
+            ["edit-prof-email", "err-edit-prof-email"],
+          ]);
+        }
+
+        if (name === "edit-password") {
+          document.getElementById("edit-old-password").value = "";
+          document.getElementById("edit-new-password").value = "";
+          document.getElementById("edit-confirm-password").value = "";
+          clearErrors([
+            ["edit-old-password", "err-edit-old-password"],
+            ["edit-new-password", "err-edit-new-password"],
+            ["edit-confirm-password", "err-edit-confirm-password"],
+          ]);
+        }
+
+        if (!opts.fromPopState) {
+          const hash = "#" + name;
+          if (opts.replace) {
+            history.replaceState({ screen: name }, "", hash);
+          } else {
+            history.pushState({ screen: name }, "", hash);
+          }
+        }
+        window.scrollTo(0, 0);
+      }
+
+      window.addEventListener("popstate", (event) => {
+        const name = (event.state && event.state.screen) || location.hash.replace("#", "") || "login";
+        if (screens[name]) {
+          showScreen(name, { fromPopState: true });
+        }
+      });
+
+      // Clear error messages when user edits a field
+      [
+        ["login-email", "err-login-email"],
+        ["login-password", "err-login-password"],
+        ["reg-name", "err-reg-name"],
+        ["reg-email", "err-reg-email"],
+        ["reg-password", "err-reg-password"],
+        ["reg-confirm", "err-reg-confirm"],
+        ["forgot-email", "err-forgot-email"],
+        ["reset-password", "err-reset-password"],
+        ["reset-confirm", "err-reset-confirm"],
+        ["edit-prof-name", "err-edit-prof-name"],
+        ["edit-prof-email", "err-edit-prof-email"],
+        ["edit-old-password", "err-edit-old-password"],
+        ["edit-new-password", "err-edit-new-password"],
+        ["edit-confirm-password", "err-edit-confirm-password"],
+      ].forEach(([inputId, errId]) => {
+        document.getElementById(inputId).addEventListener("input", () => {
+          document.getElementById(errId).textContent = "";
+          document.getElementById(inputId).classList.remove("invalid");
+        });
+      });
+
+      // Login
+      document.getElementById("btn-login").addEventListener("click", () => {
+        clearErrors([
+          ["login-email", "err-login-email"],
+          ["login-password", "err-login-password"],
+        ]);
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        if (!email) {
+          setError("login-email", "err-login-email", ERR_EMPTY);
+          return;
+        }
+        if (!EMAIL_RE.test(email)) {
+          setError("login-email", "err-login-email", ERR_EMAIL);
+          return;
+        }
+        if (!password) {
+          setError("login-password", "err-login-password", ERR_EMPTY);
+          return;
+        }
+        if (password.length < 6) {
+          setError("login-password", "err-login-password", ERR_PASSWORD_SHORT);
+          return;
+        }
+
+        const user = findUserByEmail(email);
+        if (user && user.password === password) {
+          setCurrentUserEmail(user.email);
+          document.getElementById("login-password").value = "";
+          showScreen("dashboard");
+        } else {
+          showToast(ERR_WRONG_CREDENTIALS);
+        }
+      });
+
+      document.getElementById("btn-to-forgot").addEventListener("click", () => showScreen("forgot"));
+      document.getElementById("btn-to-register").addEventListener("click", () => showScreen("register"));
+
+      // Register
+      document.getElementById("btn-register").addEventListener("click", () => {
+        clearErrors([
+          ["reg-name", "err-reg-name"],
+          ["reg-email", "err-reg-email"],
+          ["reg-password", "err-reg-password"],
+          ["reg-confirm", "err-reg-confirm"],
+        ]);
+        const name = document.getElementById("reg-name").value.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const password = document.getElementById("reg-password").value;
+        const confirm = document.getElementById("reg-confirm").value;
+
+        if (!name) {
+          setError("reg-name", "err-reg-name", ERR_EMPTY);
+          return;
+        }
+        if (!email) {
+          setError("reg-email", "err-reg-email", ERR_EMPTY);
+          return;
+        }
+        if (!EMAIL_RE.test(email)) {
+          setError("reg-email", "err-reg-email", ERR_EMAIL);
+          return;
+        }
+        if (findUserByEmail(email)) {
+          setError("reg-email", "err-reg-email", ERR_EMAIL_EXISTS);
+          return;
+        }
+        if (password.length < 6) {
+          setError("reg-password", "err-reg-password", ERR_PASSWORD_SHORT);
+          return;
+        }
+        if (password !== confirm) {
+          setError("reg-confirm", "err-reg-confirm", ERR_PASSWORD_MISMATCH);
+          return;
+        }
+
+        const users = loadUsers();
+        users.push({ name, email, password });
+        saveUsers(users);
+
+        document.getElementById("reg-name").value = "";
+        document.getElementById("reg-email").value = "";
+        document.getElementById("reg-password").value = "";
+        document.getElementById("reg-confirm").value = "";
+        document.getElementById("login-email").value = email;
+        document.getElementById("login-password").value = "";
+
+        showToast("Registration successful! You can now log in.");
+        showScreen("login", { replace: true });
+      });
+
+      document.getElementById("btn-reg-to-login").addEventListener("click", () => {
+        showScreen("login", { replace: true });
+      });
+
+      // Forgot Password
+      document.getElementById("btn-send-recovery").addEventListener("click", () => {
+        clearErrors([["forgot-email", "err-forgot-email"]]);
+        const email = document.getElementById("forgot-email").value.trim();
+
+        if (!email) {
+          setError("forgot-email", "err-forgot-email", ERR_EMPTY);
+          return;
+        }
+        if (!EMAIL_RE.test(email)) {
+          setError("forgot-email", "err-forgot-email", ERR_EMAIL);
+          return;
+        }
+        const user = findUserByEmail(email);
+        if (!user) {
+          setError("forgot-email", "err-forgot-email", ERR_EMAIL_NOT_FOUND);
+          return;
+        }
+
+        pendingResetEmail = user.email;
+        showToast("Recovery link sent to " + user.email);
+        showScreen("reset");
+      });
+
+      document.getElementById("btn-forgot-to-login").addEventListener("click", () => {
+        showScreen("login", { replace: true });
+      });
+
+      // Reset Password
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        clearErrors([
+          ["reset-password", "err-reset-password"],
+          ["reset-confirm", "err-reset-confirm"],
+        ]);
+        const newPass = document.getElementById("reset-password").value;
+        const confirm = document.getElementById("reset-confirm").value;
+
+        if (!newPass) {
+          setError("reset-password", "err-reset-password", ERR_EMPTY);
+          return;
+        }
+        if (newPass.length < 6) {
+          setError("reset-password", "err-reset-password", ERR_PASSWORD_SHORT);
+          return;
+        }
+        if (newPass !== confirm) {
+          setError("reset-confirm", "err-reset-confirm", ERR_PASSWORD_MISMATCH);
+          return;
+        }
+
+        if (pendingResetEmail) {
+          const users = loadUsers();
+          const idx = users.findIndex((u) => u.email.toLowerCase() === pendingResetEmail.toLowerCase());
+          if (idx !== -1) {
+            users[idx].password = newPass;
+            saveUsers(users);
+          }
+          document.getElementById("login-email").value = pendingResetEmail;
+          pendingResetEmail = null;
+        }
+
+        document.getElementById("reset-password").value = "";
+        document.getElementById("reset-confirm").value = "";
+        showToast("Password reset successful!");
+        showScreen("login", { replace: true });
+      });
+
+      // Dashboard
+      document.getElementById("card-profile").addEventListener("click", () => showScreen("profile"));
+      document.getElementById("card-messages").addEventListener("click", () => showToast("Messages module coming soon"));
+      document.getElementById("card-settings").addEventListener("click", () => showScreen("settings"));
+      document.getElementById("card-about").addEventListener("click", () => showToast("About module coming soon"));
+
+      // Profile
+      document.getElementById("btn-profile-back").addEventListener("click", () => showScreen("dashboard"));
+      document.getElementById("btn-logout").addEventListener("click", () => {
+        setCurrentUserEmail(null);
+        showToast("Logged out");
+        document.getElementById("login-password").value = "";
+        showScreen("login", { replace: true });
+      });
+
+      // Settings
+      document.getElementById("btn-settings-back").addEventListener("click", () => showScreen("dashboard"));
+      document.getElementById("btn-open-edit-profile").addEventListener("click", () => showScreen("edit-profile"));
+      document.getElementById("btn-open-edit-password").addEventListener("click", () => showScreen("edit-password"));
+
+      // Edit Profile
+      document.getElementById("btn-edit-profile-back").addEventListener("click", () => showScreen("settings"));
+      document.getElementById("btn-save-profile").addEventListener("click", () => {
+        clearErrors([
+          ["edit-prof-name", "err-edit-prof-name"],
+          ["edit-prof-email", "err-edit-prof-email"],
+        ]);
+        const user = getCurrentUser();
+        if (!user) {
+          showScreen("login", { replace: true });
+          return;
+        }
+
+        const newName = document.getElementById("edit-prof-name").value.trim();
+        const newEmail = document.getElementById("edit-prof-email").value.trim();
+
+        if (!newName) {
+          setError("edit-prof-name", "err-edit-prof-name", ERR_EMPTY);
+          return;
+        }
+        if (!newEmail) {
+          setError("edit-prof-email", "err-edit-prof-email", ERR_EMPTY);
+          return;
+        }
+        if (!EMAIL_RE.test(newEmail)) {
+          setError("edit-prof-email", "err-edit-prof-email", ERR_EMAIL);
+          return;
+        }
+
+        const existing = findUserByEmail(newEmail);
+        if (existing && existing.email.toLowerCase() !== user.email.toLowerCase()) {
+          setError("edit-prof-email", "err-edit-prof-email", ERR_EMAIL_EXISTS);
+          return;
+        }
+
+        const users = loadUsers();
+        const idx = users.findIndex((u) => u.email.toLowerCase() === user.email.toLowerCase());
+        if (idx !== -1) {
+          users[idx].name = newName;
+          users[idx].email = newEmail;
+          saveUsers(users);
+          setCurrentUserEmail(newEmail);
+          syncUserViews(users[idx]);
+        }
+
+        showToast("Profile updated!");
+        showScreen("settings", { replace: true });
+      });
+
+      // Edit Password (requires verifying old password first)
+      document.getElementById("btn-edit-password-back").addEventListener("click", () => showScreen("settings"));
+      document.getElementById("btn-save-password").addEventListener("click", () => {
+        clearErrors([
+          ["edit-old-password", "err-edit-old-password"],
+          ["edit-new-password", "err-edit-new-password"],
+          ["edit-confirm-password", "err-edit-confirm-password"],
+        ]);
+        const user = getCurrentUser();
+        if (!user) {
+          showScreen("login", { replace: true });
+          return;
+        }
+
+        const oldPass = document.getElementById("edit-old-password").value;
+        const newPass = document.getElementById("edit-new-password").value;
+        const confirmPass = document.getElementById("edit-confirm-password").value;
+
+        if (!oldPass) {
+          setError("edit-old-password", "err-edit-old-password", ERR_EMPTY);
+          return;
+        }
+        if (oldPass !== user.password) {
+          setError("edit-old-password", "err-edit-old-password", ERR_WRONG_OLD_PASSWORD);
+          return;
+        }
+        if (!newPass) {
+          setError("edit-new-password", "err-edit-new-password", ERR_EMPTY);
+          return;
+        }
+        if (newPass.length < 6) {
+          setError("edit-new-password", "err-edit-new-password", ERR_PASSWORD_SHORT);
+          return;
+        }
+        if (newPass === oldPass) {
+          setError("edit-new-password", "err-edit-new-password", ERR_SAME_PASSWORD);
+          return;
+        }
+        if (newPass !== confirmPass) {
+          setError("edit-confirm-password", "err-edit-confirm-password", ERR_PASSWORD_MISMATCH);
+          return;
+        }
+
+        const users = loadUsers();
+        const idx = users.findIndex((u) => u.email.toLowerCase() === user.email.toLowerCase());
+        if (idx !== -1) {
+          users[idx].password = newPass;
+          saveUsers(users);
+        }
+
+        showToast("Password updated successfully!");
+        showScreen("settings", { replace: true });
+      });
+
+      // Splash auto-navigation after 2000ms (unless opened with a specific hash)
+      const initialHash = location.hash.replace("#", "");
+      if (initialHash && screens[initialHash] && initialHash !== "splash") {
+        showScreen(initialHash, { replace: true });
+      } else {
+        history.replaceState({ screen: "splash" }, "", "#splash");
+        setTimeout(() => {
+          if (screens.splash.classList.contains("active")) {
+            showScreen(getCurrentUser() ? "dashboard" : "login", { replace: true });
+          }
+        }, 2000);
+      }
+    })();
+  </script>
+</body>
+</html>

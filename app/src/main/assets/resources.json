@@ -1,0 +1,10 @@
+[
+  { "title": "Android Docs", "category": "Documentation", "url": "https://developer.android.com" },
+  { "title": "Java Tutorial", "category": "Language", "url": "https://docs.oracle.com/javase/tutorial/" },
+  { "title": "Material Design", "category": "Design", "url": "https://m3.material.io" },
+  { "title": "RecyclerView Guide", "category": "UI", "url": "https://developer.android.com/develop/ui/views/layout/recyclerview" },
+  { "title": "SQLite Guide", "category": "Data", "url": "https://developer.android.com/training/data-storage/sqlite" },
+  { "title": "Menus Guide", "category": "UI", "url": "https://developer.android.com/develop/ui/views/components/menus" },
+  { "title": "Navigation Drawer", "category": "Navigation", "url": "https://m3.material.io/components/navigation-drawer" },
+  { "title": "Tabs", "category": "Navigation", "url": "https://m3.material.io/components/tabs" }
+]
